@@ -39,10 +39,11 @@ async function loadGroups(){
       headers: { "X-Api-Key": WAHA_KEY }, params: { limit: 200 }, timeout: 15000
     });
     const chats = Array.isArray(r.data) ? r.data : (r.data.chats || []);
-    groups = chats.filter(c=>c.isGroup || (c.id && c.id.endsWith("@g.us"))).map(c=>{
+    groups = chats.map(c=>{
+      const rawId = typeof c.id === "string" ? c.id : (c.id?._serialized || c.id?.id || "");
       const name = c.name || c.subject || "";
-      return { id: c.id, name, lang: langFromName(name) };
-    }).filter(g=>g.lang);
+      return { id: rawId, name, lang: langFromName(name) };
+    }).filter(g=>g.id.endsWith("@g.us") && g.lang);
     lastGroupsFetch = Date.now();
     console.log("Groups:", groups);
     return groups;
@@ -77,7 +78,7 @@ app.post("/webhook", async (req,res)=>{
     if(p.id && seen.has(p.id)) return;
     if(p.id) { seen.add(p.id); if(seen.size>500) seen.clear(); }
 
-    const chatId = p.from;
+    const chatId = typeof p.from === "string" ? p.from : (p.from?._serialized || p.from?.id || "");
     if(Date.now()-lastGroupsFetch > 60000) await loadGroups();
     const source = groups.find(g=>g.id===chatId);
     const sender = p._data?.notifyName || p.fromName || p._data?.pushName || "Jemand";
