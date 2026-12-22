@@ -35,7 +35,7 @@ let lastGroupsFetch = 0;
 async function loadGroups(){
   if(!WAHA_URL) return [];
   try{
-    const r = await axios.get(`${WAHA_URL}/api/sessions/${SESSION}/chats`, {
+    const r = await axios.get(`${WAHA_URL}/api/${SESSION}/chats`, {
       headers: { "X-Api-Key": WAHA_KEY }, params: { limit: 200 }, timeout: 15000
     });
     const chats = Array.isArray(r.data) ? r.data : (r.data.chats || []);
@@ -58,7 +58,7 @@ async function deepl(text, target){
 }
 
 async function sendText(chatId, text){
-  await axios.post(`${WAHA_URL}/api/sendText`, { chatId, text, session: SESSION }, { headers: { "X-Api-Key": WAHA_KEY }, timeout: 15000 });
+  await axios.post(`${WAHA_URL}/api/${SESSION}/chats/${chatId}/messages`, { text, session: SESSION }, { headers: { "X-Api-Key": WAHA_KEY }, timeout: 15000 });
 }
 
 const seen = new Set();
