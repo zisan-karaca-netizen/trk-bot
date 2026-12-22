@@ -59,7 +59,7 @@ async function deepl(text, target){
 }
 
 async function sendText(chatId, text){
-  await axios.post(`${WAHA_URL}/api/${SESSION}/chats/${chatId}/messages`, { text, session: SESSION }, { headers: { "X-Api-Key": WAHA_KEY }, timeout: 15000 });
+  await axios.post(`${WAHA_URL}/api/sendText`, { chatId, text, session: SESSION }, { headers: { "X-Api-Key": WAHA_KEY }, timeout: 15000 });
 }
 
 const seen = new Set();
